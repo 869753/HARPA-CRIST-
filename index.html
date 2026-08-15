@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harpa Cristã</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#f0f2f5;padding:10px;padding-bottom:80px}
+body.dark{background:#121212;color:#e0e0e0}
+header{text-align:center;padding:15px;background:#1e3a8a;border-radius:12px;margin-bottom:15px}
+body.dark header{background:#1e1e2e}
+h1{color:white;font-size:22px}
+h2{font-size:16px;color:#1e3a8a;margin-bottom:10px}
+body.dark h2{color:#818cf8}
+
+.btn{padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;width:100%;margin-bottom:10px}
+.btn-grande{background:#0891b2;color:white;padding:18px;font-size:17px}
+.btn-verde{background:#059669;color:white}
+.btn-vermelho{background:#dc2626;color:white}
+.btn-cinza{background:#6b7280;color:white}
+.btn-azul{background:#1e3a8a;color:white}
+.btn:active{opacity:0.8;transform:scale(0.98)}
+.btn:disabled{background:#9ca3af;cursor:not-allowed}
+
+.painel{background:white;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+body.dark .painel{background:#1e1e1e}
+
+.status{padding:12px;border-radius:8px;margin-bottom:12px;font-size:14px;text-align:center}
+.status-ok{background:#d1fae5;color:#065f46}
+.status-erro{background:#fee2e2;color:#991b1b}
+.status-info{background:#dbeafe;color:#1e40af}
+body.dark .status-ok{background:#064e3b;color:#6ee7b7}
+body.dark .status-erro{background:#451a1a;color:#fca5a5}
+body.dark .status-info{background:#1e3a5f;color:#93c5fd}
+
+.seletor-numero{display:flex;gap:8px;margin-bottom:12px}
+.seletor-numero input{flex:1;padding:14px;font-size:18px;border:2px solid #1e3a8a;border-radius:8px;text-align:center}
+body.dark .seletor-numero input{background:#2a2a2a;color:white;border-color:#4f46e5}
+.seletor-numero button{padding:14px 20px;background:#1e3a8a;color:white;border:none;border-radius:8px;font-weight:bold;font-size:16px}
+
+.busca{width:100%;padding:14px;font-size:16px;border-radius:10px;border:2px solid #1e3a8a;margin-bottom:12px}
+body.dark .busca{background:#1e1e1e;color:white;border-color:#4f46e5}
+
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:12px;border-radius:10px;text-align:center;font-weight:bold;cursor:pointer;background:white;color:#333;border:2px solid #ddd}
+body.dark .tab{background:#1e1e1e;color:#e0e0e0;border-color:#333}
+.tab.ativa{background:#1e3a8a;color:white;border-color:#1e3a8a}
+body.dark .tab.ativa{background:#4f46e5;border-color:#4f46e5}
+
+.contador{text-align:center;font-size:13px;color:#666;margin-bottom:10px}
+body.dark .contador{color:#999}
+
+.lista{display:flex;flex-direction:column;gap:8px}
+.hino{background:white;padding:14px;border-radius:10px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,0.1)}
+body.dark .hino{background:#1e1e1e}
+.hino:active{transform:scale(0.98)}
+
+.num{background:#1e3a8a;color:white;min-width:45px;text-align:center;padding:8px;border-radius:8px;font-weight:bold;font-size:13px}
+body.dark .num{background:#4f46e5}
+.tit{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.badge{padding:6px 10px;border-radius:6px;font-size:12px;font-weight:bold;white-space:nowrap}
+.badge-ok{background:#d1fae5;color:#065f46}
+.badge-nao{background:#fee2e2;color:#991b1b}
+body.dark .badge-ok{background:#064e3b;color:#6ee7b7}
+body.dark .badge-nao{background:#451a1a;color:#fca5a5}
+
+.acoes-mini{display:flex;gap:6px;align-items:center}
+.btn-mini{padding:8px 12px;border:none;border-radius:6px;font-size:16px;cursor:pointer}
+.btn-letra{background:#059669;color:white}
+.btn-mp3{background:#dc2626;color:white}
+.btn-fav{background:#f59e0b;color:white}
+.btn-fav.ativo{background:#fbbf24}
+
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:999}
+.modal-content{background:white;height:100%;overflow-y:auto;padding:20px;display:flex;flex-direction:column}
+body.dark .modal-content{background:#1a1a1a}
+.fechar{float:right;font-size:36px;background:none;border:none;cursor:pointer;color:#333;padding:0;line-height:1}
+body.dark .fechar{color:white}
+.modal-titulo{font-size:20px;color:#1e3a8a;margin:10px 0;font-weight:bold;padding-right:50px}
+body.dark .modal-titulo{color:#818cf8}
+.player{width:100%;margin:15px 0;background:#f3f4f6;padding:15px;border-radius:10px}
+body.dark .player{background:#2a2a2a}
+audio{width:100%}
+.letra{font-size:17px;line-height:1.9;white-space:pre-wrap;margin-top:15px;flex:1}
+.botoes-modal{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.botoes-modal .btn{flex:1;min-width:100px;margin:0}
+.info{background:#dbeafe;color:#1e40af;padding:12px;border-radius:10px;margin:10px 0;text-align:center;font-size:13px}
+body.dark .info{background:#1e3a5f;color:#93c5fd}
+.erro-aviso{background:#fee2e2;color:#991b1b;padding:15px;border-radius:10px;text-align:center;margin:10px 0}
+
+/* NAVEGAÇÃO ENTRE HINOS */
+.navegacao{display:flex;gap:10px;margin-top:15px;padding-top:15px;border-top:2px solid #e5e7eb}
+body.dark .navegacao{border-top-color:#333}
+.btn-nav{flex:1;padding:16px;font-size:18px;font-weight:bold;border:none;border-radius:10px;cursor:pointer}
+.btn-anterior{background:#6b7280;color:white}
+.btn-proximo{background:#1e3a8a;color:white}
+body.dark .btn-proximo{background:#4f46e5}
+.btn-nav:active{transform:scale(0.98)}
+.btn-nav:disabled{background:#9ca3af;cursor:not-allowed}
+
+#fileInput{display:none}
+.file-atual{background:#fef3c7;border:2px solid #f59e0b;padding:10px;border-radius:8px;margin-bottom:10px;font-size:13px;word-break:break-all;text-align:center}
+body.dark .file-atual{background:#422006;color:#fcd34d;border-color:#d97706}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:white;padding:14px 28px;border-radius:25px;z-index:2000;font-size:15px;max-width:90%;text-align:center;display:none}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+<header>
+<h1>🎵 Harpa Cristã</h1>
+</header>
+
+<!-- PAINEL DE ADICIONAR MP3 -->
+<div class="painel">
+<h2>📂 Adicionar MP3 ao Celular</h2>
+
+<div class="status status-info" id="statusAdicionar">
+Selecione um MP3 abaixo. Ele fica salvo para sempre! 💾
+</div>
+
+<div class="seletor-numero">
+<input type="number" id="numeroHino" min="1" max="640" placeholder="Nº do hino (1-640)">
+<button onclick="selecionarArquivo()">📁</button>
+</div>
+
+<input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg">
+
+<div id="infoArquivo" style="display:none"></div>
+
+<button class="btn btn-verde" id="btnSalvar" onclick="salvarArquivo()" disabled style="display:none">
+💾 SALVAR ESTE HINO NO CELULAR
+</button>
+
+<div style="display:flex;gap:8px;margin-top:10px">
+<button class="btn btn-cinza" style="flex:1;margin:0" onclick="apagarTudo()">🗑️ Apagar Tudo</button>
+<button class="btn" style="flex:1;margin:0;background:#334155;color:white" onclick="toggleTema()">🌙 Tema</button>
+</div>
+</div>
+
+<!-- BUSCA -->
+<input type="text" class="busca" id="busca" placeholder="🔍 Buscar por número ou nome..." oninput="filtrar()">
+
+<!-- ABAS -->
+<div class="tabs">
+<div class="tab ativa" data-tab="todos" onclick="mudarTab('todos')">📖 Todos (640)</div>
+<div class="tab" data-tab="favoritos" onclick="mudarTab('favoritos')">⭐ Favoritos (<span id="totalFavoritos">0</span>)</div>
+</div>
+
+<div class="contador" id="contador">640 hinos • 0 baixados</div>
+
+<div class="lista" id="lista"></div>
+
+<!-- MODAL DO HINO -->
+<div class="modal" id="modal">
+<div class="modal-content">
+<button class="fechar" onclick="fechar()">✕</button>
+<div class="modal-titulo" id="mTitulo"></div>
+<div id="mConteudo" style="flex:1;overflow-y:auto"></div>
+
+<!-- BOTÕES DE NAVEGAÇÃO -->
+<div class="navegacao">
+<button class="btn-nav btn-anterior" id="btnAnterior" onclick="navegarHino(-1)">◀️ Anterior</button>
+<button class="btn-nav btn-proximo" id="btnProximo" onclick="navegarHino(1)">Próximo ▶️</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================
+// BANCO DE DADOS (INDEXEDDB)
+// ============================================
+const DB_NOME = 'HarpaDB';
+let db = null;
+
+function abrirDB() {
+    return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NOME, 1);
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => { db = req.result; resolve(db); };
+        req.onupgradeneeded = (e) => {
+            if (!e.target.result.objectStoreNames.contains('mp3s')) {
+                e.target.result.createObjectStore('mp3s', { keyPath: 'numero' });
+            }
+        };
+    });
+}
+
+function salvarNoDB(numero, blob, nome) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction('mp3s', 'readwrite');
+        tx.objectStore('mp3s').put({ numero, blob, nome, data: Date.now() });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+function listarDoDB() {
+    return new Promise((resolve, reject) => {
+        const req = db.transaction('mp3s').objectStore('mp3s').getAll();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+function apagarDoDB() {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction('mp3s', 'readwrite');
+        tx.objectStore('mp3s').clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+// ============================================
+// DADOS DOS HINOS
+// ============================================
+const TITULOS = [
+"Chuvas de Graça","Saudosa Lembrança","Plena Paz","Deus Velará Por Ti","Ó Desce Fogo Santo",
+"Na Maldição da Cruz","Cristo Cura Sim!","Cristo, o Fiel Amigo","Marchai Soldados de Cristo","Eu Te Louvo",
+"Ó Cristão, Eia Avante","Vem Já, Pecador","Jesus Comprou-me","Gozo Em Jesus","Conversão",
+"Despertar Para o Trabalho","Pensando Em Jesus","Grata Nova","O Convite De Cristo","Olhai o Cordeiro De Deus",
+"Gloriosa Aurora","Ceia Do Senhor","Glória a Jesus","Poder Pentecostal","Jesus Tu és Bom",
+"A Formosa Jerusalém","Amor Que Vence","Deus Vai Te Guiar","O Precioso Sangue","Não Sou Meu",
+"Glória ao Meu Jesus","Meu Cristo! Meu Cristo!","Com Tua Mão Segura","Milícia De Jesus","O Grande Amor",
+"O Exilado","Cristo Pra Mim","O Senhor é Rei","Alvo Mais Que a Neve","A Cidade Do Bom Jesus",
+"A Cristo Coroai","Saudai Jesus","Doce Lar","Oh! Que Glória!","Redentor Onipotente",
+"Um Pendão Real","Rocha Eterna","O Dia do Triunfo","Aleluia! Já Creio","Sempre Fiéis"
+];
+
+const hinos = [];
+for (let i = 1; i <= 640; i++) {
+    hinos.push({ n: i, t: TITULOS[i-1] || "Hino " + i });
+}
+
+let mp3Salvos = {};
+let favoritos = JSON.parse(localStorage.getItem('favoritos_harpa') || '[]');
+let tabAtual = 'todos';
+let hinoAtualModal = null;
+let arquivoSelecionado = null;
+let numeroSelecionado = null;
+
+// Letras
+let letras = JSON.parse(localStorage.getItem('letras_harpa') || '{}');
+letras[1] = "1 - CHUVAS DE GRAÇA\n\nDeus prometeu com certeza\nChuvas de graça mandar;\nEle nos dá fortaleza,\nE ricas bênçãos sem par\n\nCoro:\nChuvas de graça,\nChuvas pedimos, Senhor;\nManda-nos chuvas constantes,\nChuvas do Consolador.";
+letras[2] = "2 - SAUDOSA LEMBRANÇA\n\nOh! que saudosa lembrança\nTenho de ti, ó Sião,\nTerra que eu tanto amo,\nPois és do meu coração.";
+letras[3] = "3 - PLENA PAZ\n\nPlena paz e santo gozo,\nTenho em ti, ó meu Jesus!";
+letras[526] = "526 - GRANDIOSO ÉS TU\n\nSenhor, meu Deus, quando eu, maravilhado,\nContemplo a tua imensa criação.";
+letras[545] = "545 - PORQUE ELE VIVE\n\nDeus enviou seu Filho amado\nPra perdoar, pra me salvar.";
+
+// ============================================
+// FAVORITOS
+// ============================================
+function toggleFavorito(numero, event) {
+    if (event) event.stopPropagation();
+    
+    const index = favoritos.indexOf(numero);
+    if (index > -1) {
+        favoritos.splice(index, 1);
+        showToast(`☆ Hino ${numero} removido dos favoritos`);
+    } else {
+        favoritos.push(numero);
+        showToast(`⭐ Hino ${numero} adicionado aos favoritos!`);
+    }
+    
+    localStorage.setItem('favoritos_harpa', JSON.stringify(favoritos));
+    atualizarContadorFavoritos();
+    renderizar(getListaAtual());
+}
+
+function atualizarContadorFavoritos() {
+    document.getElementById('totalFavoritos').textContent = favoritos.length;
+}
+
+function mudarTab(tab) {
+    tabAtual = tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('ativa'));
+    document.querySelector(`[data-tab="${tab}"]`).classList.add('ativa');
+    renderizar(getListaAtual());
+}
+
+function getListaAtual() {
+    let lista = hinos;
+    
+    if (tabAtual === 'favoritos') {
+        lista = hinos.filter(h => favoritos.includes(h.n));
+    }
+    
+    const termo = document.getElementById('busca').value.toLowerCase();
+    if (termo) {
+        lista = lista.filter(h => 
+            h.t.toLowerCase().includes(termo) || h.n.toString().includes(termo)
+        );
+    }
+    
+    return lista;
+}
+
+// ============================================
+// SELECIONAR ARQUIVO
+// ============================================
+function selecionarArquivo() {
+    const numInput = document.getElementById('numeroHino');
+    const num = parseInt(numInput.value);
+    
+    if (!num || num < 1 || num > 640) {
+        showToast('⚠️ Digite o número do hino (1 a 640) primeiro!');
+        numInput.focus();
+        return;
+    }
+    
+    numeroSelecionado = num;
+    document.getElementById('fileInput').click();
+}
+
+document.getElementById('fileInput').addEventListener('change', function(e) {
+    if (e.target.files.length === 0) return;
+    
+    arquivoSelecionado = e.target.files[0];
+    const nomeArquivo = arquivoSelecionado.name;
+    
+    const infoDiv = document.getElementById('infoArquivo');
+    infoDiv.style.display = 'block';
+    infoDiv.innerHTML = `
+        <div class="file-atual">
+            <b>Hino ${numeroSelecionado}</b><br>
+            📁 ${nomeArquivo}<br>
+            📏 ${(arquivoSelecionado.size / 1024 / 1024).toFixed(2)} MB
+        </div>
+    `;
+    
+    const btnSalvar = document.getElementById('btnSalvar');
+    btnSalvar.style.display = 'block';
+    btnSalvar.disabled = false;
+    
+    document.getElementById('statusAdicionar').className = 'status status-ok';
+    document.getElementById('statusAdicionar').innerHTML = '✅ Arquivo pronto! Toque em SALVAR.';
+});
+
+// ============================================
+// SALVAR ARQUIVO
+// ============================================
+async function salvarArquivo() {
+    if (!arquivoSelecionado || !numeroSelecionado) return;
+    
+    const btnSalvar = document.getElementById('btnSalvar');
+    btnSalvar.disabled = true;
+    btnSalvar.innerHTML = '⏳ Salvando...';
+    
+    try {
+        await salvarNoDB(numeroSelecionado, arquivoSelecionado, arquivoSelecionado.name);
+        
+        if (mp3Salvos[numeroSelecionado]) {
+            URL.revokeObjectURL(mp3Salvos[numeroSelecionado].url);
+        }
+        mp3Salvos[numeroSelecionado] = {
+            url: URL.createObjectURL(arquivoSelecionado),
+            blob: arquivoSelecionado,
+            nome: arquivoSelecionado.name
+        };
+        
+        document.getElementById('statusAdicionar').className = 'status status-ok';
+        document.getElementById('statusAdicionar').innerHTML = 
+            `✅ <b>Hino ${numeroSelecionado}</b> salvo no celular! 💾<br>
+            <small>Agora funciona offline para sempre.</small>`;
+        
+        showToast(`✅ Hino ${numeroSelecionado} salvo!`);
+        renderizar(getListaAtual());
+        
+        setTimeout(() => {
+            document.getElementById('numeroHino').value = '';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('infoArquivo').style.display = 'none';
+            btnSalvar.style.display = 'none';
+            arquivoSelecionado = null;
+            numeroSelecionado = null;
+        }, 2000);
+        
+    } catch(e) {
+        document.getElementById('statusAdicionar').className = 'status status-erro';
+        document.getElementById('statusAdicionar').innerHTML = '❌ Erro ao salvar: ' + e.message;
+        showToast('❌ Erro ao salvar!');
+    }
+    
+    btnSalvar.disabled = false;
+    btnSalvar.innerHTML = '💾 SALVAR ESTE HINO NO CELULAR';
+}
+
+// ============================================
+// CARREGAR SALVOS
+// ============================================
+async function carregarSalvos() {
+    try {
+        const salvos = await listarDoDB();
+        
+        Object.values(mp3Salvos).forEach(m => URL.revokeObjectURL(m.url));
+        mp3Salvos = {};
+        
+        for (const item of salvos) {
+            mp3Salvos[item.numero] = {
+                url: URL.createObjectURL(item.blob),
+                blob: item.blob,
+                nome: item.nome
+            };
+        }
+        
+        const total = salvos.length;
+        if (total > 0) {
+            document.getElementById('statusAdicionar').className = 'status status-ok';
+            document.getElementById('statusAdicionar').innerHTML = 
+                `✅ <b>${total} hinos</b> salvos no celular!<br>
+                <small>Funcionam offline para sempre 💾</small>`;
+        }
+        
+        renderizar(getListaAtual());
+        
+    } catch(e) {
+        console.error('Erro ao carregar:', e);
+    }
+}
+
+async function apagarTudo() {
+    if (!confirm('🗑️ Apagar TODOS os MP3s salvos?\nVocê terá que adicionar de novo.')) return;
+    
+    try {
+        await apagarDoDB();
+        Object.values(mp3Salvos).forEach(m => URL.revokeObjectURL(m.url));
+        mp3Salvos = {};
+        
+        document.getElementById('statusAdicionar').className = 'status status-info';
+        document.getElementById('statusAdicionar').innerHTML = 'Tudo apagado! Adicione novos MP3s acima.';
+        renderizar(getListaAtual());
+        showToast('🗑️ Tudo apagado!');
+    } catch(e) {
+        showToast('❌ Erro ao apagar');
+    }
+}
+
+// ============================================
+// BAIXAR MP3
+// ============================================
+async function baixarMP3(numero, event) {
+    if (event) event.stopPropagation();
+    
+    const h = hinos.find(x => x.n === numero);
+    const numStr = numero.toString().padStart(3, '0');
+    
+    if (mp3Salvos[numero]) {
+        const a = document.createElement('a');
+        a.href = mp3Salvos[numero].url;
+        a.download = `Harpa_${numStr}_${h.t}.mp3`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(`💾 Baixando ${h.t}...`);
+    } else {
+        showToast(`⚠️ Hino ${numStr} ainda não foi adicionado`);
+    }
+}
+
+// ============================================
+// BAIXAR LETRA
+// ============================================
+async function baixarLetraOnline(numero) {
+    try {
+        const resp = await fetch('https://raw.githubusercontent.com/DanielLiberato/Harpa-Crista-JSON-640-Hinos-Completa/master/harpa_crista_640_hinos.json');
+        if (resp.ok) {
+            const dados = await resp.json();
+            if (dados[numero] && dados[numero].verses) {
+                let letra = dados[numero].hino + '\n\n';
+                if (dados[numero].coro) letra += 'Coro:\n' + dados[numero].coro.replace(/<br>/g, '\n') + '\n\n';
+                for (const verso in dados[numero].verses) {
+                    letra += dados[numero].verses[verso].replace(/<br>/g, '\n') + '\n\n';
+                }
+                return letra.trim();
+            }
+        }
+    } catch(e) {}
+    throw new Error('Erro');
+}
+
+// ============================================
+// NAVEGAÇÃO ENTRE HINOS
+// ============================================
+function navegarHino(direcao) {
+    if (!hinoAtualModal) return;
+    
+    const novoNumero = hinoAtualModal + direcao;
+    
+    if (novoNumero < 1 || novoNumero > 640) {
+        showToast(direcao > 0 ? '🏁 Este é o último hino!' : '🏁 Este é o primeiro hino!');
+        return;
+    }
+    
+    // Pausar áudio atual
+    document.querySelectorAll('audio').forEach(a => a.pause());
+    
+    // Abrir o novo hino
+    abrir(novoNumero);
+}
+
+// ============================================
+// INTERFACE
+// ============================================
+function renderizar(lista) {
+    const el = document.getElementById('lista');
+    const totalSalvos = Object.keys(mp3Salvos).length;
+    const totalFavs = favoritos.length;
+    
+    if (tabAtual === 'favoritos') {
+        document.getElementById('contador').textContent = `${lista.length} favoritos • ${totalSalvos} com MP3`;
+    } else {
+        document.getElementById('contador').textContent = `640 hinos • ${totalSalvos} com MP3 • ${totalFavs} favoritos`;
+    }
+    
+    if (lista.length === 0) {
+        if (tabAtual === 'favoritos') {
+            el.innerHTML = '<div style="text-align:center;padding:40px;color:#666;">⭐ Nenhum favorito ainda.<br>Toque na estrela de um hino para adicionar!</div>';
+        } else {
+            el.innerHTML = '<div style="text-align:center;padding:40px;color:#666;">Nenhum hino encontrado 😔</div>';
+        }
+        return;
+    }
+    
+    let html = '';
+    for (let i = 0; i < lista.length; i++) {
+        const h = lista[i];
+        const temMP3 = !!mp3Salvos[h.n];
+        const temLetra = !!letras[h.n];
+        const ehFavorito = favoritos.includes(h.n);
+        
+        html += `<div class="hino" onclick="abrir(${h.n})">
+            <div class="num">${h.n.toString().padStart(3, '0')}</div>
+            <div class="tit">${h.t}</div>
+            <div class="acoes-mini">
+                <button class="btn-mini btn-fav ${ehFavorito ? 'ativo' : ''}" onclick="toggleFavorito(${h.n}, event)" title="Favorito">
+                    ${ehFavorito ? '⭐' : '☆'}
+                </button>
+                <button class="btn-mini btn-letra" onclick="event.stopPropagation(); abrir(${h.n})" title="Letra">
+                    ${temLetra ? '📖' : '📥'}
+                </button>
+                <button class="btn-mini btn-mp3" onclick="baixarMP3(${h.n}, event)" title="MP3">
+                    ${temMP3 ? '💾' : '➕'}
+                </button>
+            </div>
+            <span class="badge ${temMP3 ? 'badge-ok' : 'badge-nao'}">${temMP3 ? '✓' : '✗'}</span>
+        </div>`;
+    }
+    el.innerHTML = html;
+}
+
+function abrir(n) {
+    const h = hinos.find(x => x.n === n);
+    hinoAtualModal = n;
+    
+    document.getElementById('mTitulo').textContent = n.toString().padStart(3, '0') + ' - ' + h.t;
+    
+    // Atualizar botões de navegação
+    document.getElementById('btnAnterior').disabled = (n <= 1);
+    document.getElementById('btnProximo').disabled = (n >= 640);
+    
+    const conteudo = document.getElementById('mConteudo');
+    const temMP3 = !!mp3Salvos[n];
+    const ehFavorito = favoritos.includes(n);
+    
+    let html = '';
+    
+    // Botão de favoritar no topo do modal
+    html += `
+        <div style="text-align:right;margin-bottom:10px">
+            <button class="btn-mini btn-fav ${ehFavorito ? 'ativo' : ''}" onclick="toggleFavorito(${n}); abrir(${n})" style="font-size:24px;padding:10px 15px">
+                ${ehFavorito ? '⭐ Favorito' : '☆ Favoritar'}
+            </button>
+        </div>
+    `;
+    
+    if (temMP3) {
+        html += `
+            <div class="player">
+                <p style="font-weight:bold;margin-bottom:10px;">🎵 Tocando agora:</p>
+                <audio controls autoplay src="${mp3Salvos[n].url}"></audio>
+                <p style="font-size:12px;color:#666;margin-top:8px;text-align:center;">
+                    📁 ${mp3Salvos[n].nome}
+                </p>
+            </div>
+            <div class="info">💾 MP3 salvo no celular - funciona offline!</div>
+        `;
+    } else {
+        html += `
+            <div class="erro-aviso">
+                ❌ Este hino ainda não tem MP3.<br>
+                <small>Volte ao topo e use "📂 Adicionar MP3" para salvá-lo.</small>
+            </div>
+        `;
+    }
+    
+    html += `
+        <div class="botoes-modal">
+            <button class="btn btn-vermelho" onclick="baixarMP3(${n})">💾 Baixar MP3</button>
+        </div>
+    `;
+    
+    if (letras[n]) {
+        html += '<div class="letra">' + letras[n].replace(/\n/g, '<br>') + '</div>';
+    } else {
+        html += `
+            <div style="text-align:center;padding:30px 0;">
+                <p style="font-size:16px;margin-bottom:20px;">📖 Letra ainda não baixada</p>
+                <button class="btn btn-verde" onclick="tentarBaixarLetra(${n})">📥 Baixar Letra</button>
+                <div id="statusLetra"></div>
+            </div>
+        `;
+    }
+    
+    conteudo.innerHTML = html;
+    conteudo.scrollTop = 0;
+    document.getElementById('modal').style.display = 'block';
+}
+
+async function tentarBaixarLetra(n) {
+    const status = document.getElementById('statusLetra');
+    status.innerHTML = '<p style="padding:20px;text-align:center;">⏳ Baixando...</p>';
+    
+    try {
+        const letra = await baixarLetraOnline(n);
+        letras[n] = letra;
+        localStorage.setItem('letras_harpa', JSON.stringify(letras));
+        status.innerHTML = '<p style="background:#d1fae5;color:#065f46;padding:15px;border-radius:10px;margin-top:15px;text-align:center;">✅ Letra baixada!</p>';
+        setTimeout(() => { abrir(n); renderizar(getListaAtual()); }, 1000);
+    } catch(e) {
+        status.innerHTML = '<p style="background:#fee2e2;color:#991b1b;padding:15px;border-radius:10px;margin-top:15px;text-align:center;">❌ Sem internet.</p>';
+    }
+}
+
+function fechar() {
+    document.getElementById('modal').style.display = 'none';
+    document.querySelectorAll('audio').forEach(a => a.pause());
+    hinoAtualModal = null;
+}
+
+function filtrar() {
+    renderizar(getListaAtual());
+}
+
+function toggleTema() {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('tema', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) fechar();
+});
+
+// ============================================
+// INICIAR
+// ============================================
+async function iniciar() {
+    try {
+        await abrirDB();
+        atualizarContadorFavoritos();
+        await carregarSalvos();
+    } catch(e) {
+        document.getElementById('statusAdicionar').className = 'status status-erro';
+        document.getElementById('statusAdicionar').innerHTML = '❌ Erro: ' + e.message;
+        renderizar(getListaAtual());
+    }
+}
+
+if (localStorage.getItem('tema') === 'dark') document.body.classList.add('dark');
+
+iniciar();
+</script>
+</body>
+</html>
