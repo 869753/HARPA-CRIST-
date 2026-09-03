@@ -69,7 +69,6 @@ body.dark .badge-nao{background:#451a1a;color:#fca5a5}
 .acoes-mini{display:flex;gap:6px;align-items:center}
 .btn-mini{padding:8px 12px;border:none;border-radius:6px;font-size:16px;cursor:pointer}
 .btn-letra{background:#059669;color:white}
-.btn-mp3{background:#dc2626;color:white}
 .btn-fav{background:#f59e0b;color:white}
 .btn-fav.ativo{background:#fbbf24}
 
@@ -441,7 +440,7 @@ async function apagarTudo() {
 }
 
 // ============================================
-// BAIXAR MP3
+// BAIXAR MP3 (FUNÇÃO MANTIDA MAS BOTÃO OCULTO)
 // ============================================
 async function baixarMP3(numero, event) {
     if (event) event.stopPropagation();
@@ -496,10 +495,7 @@ function navegarHino(direcao) {
         return;
     }
     
-    // Pausar áudio atual
     document.querySelectorAll('audio').forEach(a => a.pause());
-    
-    // Abrir o novo hino
     abrir(novoNumero);
 }
 
@@ -533,6 +529,7 @@ function renderizar(lista) {
         const temLetra = !!letras[h.n];
         const ehFavorito = favoritos.includes(h.n);
         
+        // BOTÃO DE MP3 OCULTO - apenas favoritos e letras visíveis
         html += `<div class="hino" onclick="abrir(${h.n})">
             <div class="num">${h.n.toString().padStart(3, '0')}</div>
             <div class="tit">${h.t}</div>
@@ -542,9 +539,6 @@ function renderizar(lista) {
                 </button>
                 <button class="btn-mini btn-letra" onclick="event.stopPropagation(); abrir(${h.n})" title="Letra">
                     ${temLetra ? '📖' : '📥'}
-                </button>
-                <button class="btn-mini btn-mp3" onclick="baixarMP3(${h.n}, event)" title="MP3">
-                    ${temMP3 ? '💾' : '➕'}
                 </button>
             </div>
             <span class="badge ${temMP3 ? 'badge-ok' : 'badge-nao'}">${temMP3 ? '✓' : '✗'}</span>
@@ -559,7 +553,6 @@ function abrir(n) {
     
     document.getElementById('mTitulo').textContent = n.toString().padStart(3, '0') + ' - ' + h.t;
     
-    // Atualizar botões de navegação
     document.getElementById('btnAnterior').disabled = (n <= 1);
     document.getElementById('btnProximo').disabled = (n >= 640);
     
@@ -569,7 +562,6 @@ function abrir(n) {
     
     let html = '';
     
-    // Botão de favoritar no topo do modal
     html += `
         <div style="text-align:right;margin-bottom:10px">
             <button class="btn-mini btn-fav ${ehFavorito ? 'ativo' : ''}" onclick="toggleFavorito(${n}); abrir(${n})" style="font-size:24px;padding:10px 15px">
@@ -598,11 +590,7 @@ function abrir(n) {
         `;
     }
     
-    html += `
-        <div class="botoes-modal">
-            <button class="btn btn-vermelho" onclick="baixarMP3(${n})">💾 Baixar MP3</button>
-        </div>
-    `;
+    // BOTÃO DE BAIXAR MP3 REMOVIDO DO MODAL
     
     if (letras[n]) {
         html += '<div class="letra">' + letras[n].replace(/\n/g, '<br>') + '</div>';
@@ -652,7 +640,7 @@ function toggleTema() {
 }
 
 function showToast(msg) {
-    const toast = document.getElementById('toast');
+    const toast = document.createElement('div');
     toast.textContent = msg;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 3000);
